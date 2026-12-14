@@ -1,0 +1,569 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ADARI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&family=Poppins:wght@400;600;700&family=Comic+Neue:wght@400;700&family=Montserrat:wght@400;600;700&display=swap">
+<style>
+/* Layout: top bar + satu kolom konten tengah; semua warna dan font diatur dari menu Guru > Tampilan */
+:root{
+  --primary:#2f80ed; --secondary:#f2b705; --accent:#ff7a2f; --bg:#eef6ff; --ink:#1d2b4f;
+  --on-primary:#fff; --on-secondary:#1d2b4f; --on-accent:#fff;
+  --surface:#ffffff; --line:color-mix(in srgb,var(--ink) 14%,transparent); --soft:color-mix(in srgb,var(--ink) 6%,var(--surface));
+  --good:#1f9d57; --bad:#d64545;
+  --font-head:'Baloo 2','Fredoka',system-ui,sans-serif; --font-body:'Nunito',system-ui,sans-serif; --radius:18px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px;min-height:100vh}
+h1,h2,h3{font-family:var(--font-head);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800} h2{font-size:clamp(1.5rem,4vw,2rem);font-weight:800} h3{font-size:1.2rem;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto}
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--primary);color:var(--on-primary);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--primary);z-index:10}
+.bar .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--font-head);font-weight:800;font-size:1.6rem;letter-spacing:.08em;background:none;border:0;color:inherit;cursor:pointer;padding:0}
+.nav{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0}
+.nav button{background:none;border:0;color:inherit;opacity:.85;padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;font-weight:700}
+.nav button:hover{opacity:1;background:rgba(255,255,255,.16)}
+.nav button[aria-current=page]{background:var(--secondary);color:var(--on-secondary);opacity:1}
+.who{font-size:.9rem;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px;white-space:nowrap}
+main{padding-top:28px;display:flex;flex-direction:column;gap:24px}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 24px;font-weight:800;cursor:pointer;background:var(--primary);color:var(--on-primary);box-shadow:0 4px 0 color-mix(in srgb,var(--primary) 70%,#000);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--primary) 70%,#000)}
+.btn.big{font-size:1.25rem;padding:16px 34px;background:var(--accent);color:var(--on-accent);box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 70%,#000)}
+.btn.alt{background:var(--secondary);color:var(--on-secondary);box-shadow:0 4px 0 color-mix(in srgb,var(--secondary) 65%,#000)}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.danger{background:var(--bad);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 70%,#000)}
+.btn.sm{padding:6px 14px;font-size:.88rem;box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:9px 12px}
+textarea{resize:vertical;min-height:70px}
+input[type=color]{width:48px;height:38px;border:2px solid var(--line);border-radius:10px;padding:2px;background:var(--surface);cursor:pointer}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.92rem}
+.card{background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:0 2px 0 var(--line),0 10px 24px -14px color-mix(in srgb,var(--ink) 35%,transparent)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>*{min-width:0}.grow{flex:1 1 200px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.muted{opacity:.7;font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
+/* home */
+.hero{background:var(--primary);color:var(--on-primary);border-radius:calc(var(--radius) + 8px);padding:clamp(24px,5vw,48px);display:grid;gap:18px;position:relative;overflow:hidden}
+.hero p{font-size:1.15rem;max-width:34em}
+.hero .deco{position:absolute;right:-10px;top:-18px;font-size:8rem;opacity:.18;transform:rotate(12deg);pointer-events:none}
+.who-card{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;background:var(--surface);color:var(--ink);padding:16px;border-radius:var(--radius)}
+@media(max-width:640px){.who-card{grid-template-columns:1fr}}
+.menu{display:flex;gap:12px;flex-wrap:wrap}
+/* missions */
+.mission{display:flex;flex-direction:column;gap:8px;text-align:left;border:0;cursor:pointer;background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:0 2px 0 var(--line),0 10px 24px -14px color-mix(in srgb,var(--ink) 35%,transparent);border-top:8px solid var(--mc,var(--primary));transition:transform .12s}
+.mission:hover{transform:translateY(-3px)}
+.mission .ic{font-size:2.4rem}
+.mission .st{font-weight:800}
+.mission.done .st{color:var(--good)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--soft);font-size:.82rem;font-weight:800}
+.pill.ok{background:color-mix(in srgb,var(--good) 18%,var(--surface));color:var(--good)}
+/* play */
+.prog{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--secondary);transition:width .3s}
+.passage{background:var(--soft);border-radius:14px;padding:16px;white-space:pre-wrap}
+.q{font-size:1.4rem;font-weight:800;font-family:var(--font-head)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--surface);border:3px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer;font-weight:700}
+.opt b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}
+.opt:hover{border-color:var(--primary)}
+.opt.sel{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--surface))}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.fb{padding:12px 16px;border-radius:12px;font-weight:800}
+.fb.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface));color:var(--good)}
+.fb.no{background:color-mix(in srgb,var(--bad) 14%,var(--surface));color:var(--bad)}
+.big-star{font-size:4.5rem;line-height:1}
+.center{text-align:center;align-items:center}
+/* rank */
+.medal{font-size:1.4rem}
+tr.me td{background:color-mix(in srgb,var(--secondary) 25%,var(--surface))}
+.cell-ok{color:var(--good);font-weight:800}.cell-no{color:var(--bad);font-weight:800}
+/* admin */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:0;background:var(--surface);padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:800;box-shadow:inset 0 0 0 2px var(--line)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.qcard{border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.optrow{display:flex;gap:8px;align-items:center}
+.optrow input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--good)}
+details.m{border:2px solid var(--line);border-radius:14px;background:var(--surface)}
+details.m>summary{padding:14px 16px;cursor:pointer;font-weight:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.m>div{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem;font-weight:700}
+.preset{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;cursor:pointer;font-weight:800;display:flex;gap:6px;align-items:center}
+.preset i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:999px;font-weight:800;z-index:20;max-width:90vw}
+.qimg{display:block;max-width:100%;max-height:340px;margin:0 auto;border-radius:14px;object-fit:contain;background:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label.btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.pill.no{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad)}
+.chart{overflow-x:auto}
+.chart svg{display:block;height:auto}
+.donutbox{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}
+footer{margin-top:10px;text-align:center;opacity:.7;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div id="app"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const KEY='adari-v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+
+/* ---------- Data bawaan (semuanya bisa diubah di menu Guru) ---------- */
+function defaults(){
+  const c1=uid(),c2=uid();
+  const mk=(icon,title,topic,color,qs)=>({id:uid(),icon,title,topic,color,questions:qs.map(q=>({id:uid(),passage:q[3]||'',text:q[0],options:q[1],correct:q[2]}))});
+  return {
+    v:1,
+    settings:{
+      name:'ADARI',tagline:'Belajar Bahasa Indonesia dengan seru',
+      welcomeTitle:'Selamat datang di ADARI!',welcomeSub:'Ayo berpetualang sambil belajar Bahasa Indonesia. Kumpulkan bintang dan raih gelar terbaik!',
+      footer:'Cocok untuk Kelas 3–6 SD. Dibuat untuk pembelajaran yang menyenangkan.',
+      howTo:'Pilih salah satu misi\nJawablah pertanyaan dengan teliti\nJika jawaban benar, kamu dapat poin. Capai nilai lulus untuk mendapat Bintang\nMisi bisa diulang jika belum berhasil\nKumpulkan semua Bintang untuk jadi juara!',
+      howToNote:'Tidak ada yang salah, yang penting kita berusaha. Semangat ya!',
+      about:'ADARI adalah media pembelajaran berbasis gamifikasi untuk mata pelajaran Bahasa Indonesia SD. Dibuat agar evaluasi pembelajaran tidak menegangkan, tetapi menyenangkan.',
+      author:'Nama Guru',year:'2026',
+      colors:{primary:'#2f80ed',secondary:'#f2b705',accent:'#ff7a2f',bg:'#eef6ff',ink:'#1d2b4f'},
+      fontHead:'Baloo 2',fontBody:'Nunito',radius:18,passPct:70,shuffle:true,pin:'',
+      titles:[
+        {min:5,icon:'👑',title:'Mahapenjelajah Kata',msg:'Sempurna!'},
+        {min:4,icon:'🥇',title:'Penjelajah Handal',msg:'Hebat!'},
+        {min:3,icon:'🥈',title:'Petualang Pemula',msg:'Bagus!'},
+        {min:0,icon:'💪',title:'Semangat Terus',msg:'Kamu pasti bisa!'}
+      ]
+    },
+    classes:[{id:c1,name:'Kelas 4A'},{id:c2,name:'Kelas 4B'}],
+    students:[{id:uid(),name:'Contoh Siswa 1',classId:c1},{id:uid(),name:'Contoh Siswa 2',classId:c1},{id:uid(),name:'Contoh Siswa 3',classId:c2}],
+    missions:[
+      mk('🗺️','Harta Karun Kosakata','Persamaan & lawan kata','#2f80ed',[
+        ['"Pintar" persamaan katanya adalah...',['Bodoh','Cerdas','Tinggi','Cepat'],1],
+        ['Lawan kata "rajin" adalah...',['Giat','Tekun','Malas','Ulet'],2],
+        ['Persamaan kata "indah" adalah...',['Cantik','Buruk','Kotor','Berat'],0]]),
+      mk('📝','Pasukan Kalimat Sempurna','Menyusun kalimat','#1f9d57',[
+        ['Susunan kata yang tepat menjadi kalimat adalah...',['membaca Ani buku itu','Ani membaca buku itu','buku Ani itu membaca','itu buku membaca Ani'],1],
+        ['Kalimat yang benar penulisannya adalah...',['ibu memasak di dapur.','Ibu memasak di dapur','Ibu memasak di dapur.','ibu Memasak di dapur'],2]]),
+      mk('🔍','Detektif Jenis Kalimat','Mengenal jenis kalimat','#ff7a2f',[
+        ['"Tolong ambilkan bukuku!" termasuk kalimat...',['Tanya','Berita','Perintah','Seru'],2],
+        ['"Siapa namamu?" termasuk kalimat...',['Tanya','Berita','Perintah','Seru'],0]]),
+      mk('📖','Penjelajah Ide Pokok','Menemukan ide pokok','#8e5bd9',[
+        ['Ide pokok paragraf tersebut adalah...',['Kucing suka tidur','Kebiasaan kucing di rumah','Makanan kucing','Warna bulu kucing'],1,'Kucing adalah hewan peliharaan yang lucu. Kucing suka tidur di tempat hangat. Kucing juga suka bermain bola benang dan mengejar mainan.']]),
+      mk('🦸','Pahlawan Cerita','Pemahaman bacaan','#e0457b',[
+        ['Siapa tokoh utama dalam cerita?',['Budi','Pak Guru','Ibu','Adik'],0,'Budi menemukan dompet di jalan. Ia segera membawa dompet itu ke kantor polisi. Pemilik dompet sangat berterima kasih kepada Budi.'],
+        ['Sifat Budi dalam cerita adalah...',['Jujur','Pelit','Malas','Sombong'],0,'Budi menemukan dompet di jalan. Ia segera membawa dompet itu ke kantor polisi. Pemilik dompet sangat berterima kasih kepada Budi.']])
+    ],
+    results:{},session:{classId:c1,studentId:''}
+  };
+}
+
+/* ---------- State & penyimpanan ---------- */
+let S,memoryOnly=false;
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&d.v===1)return d}}catch(_){memoryOnly=true}
+  return defaults();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){memoryOnly=true;if(!save.w){save.w=1;toast('Penyimpanan penuh. Kecilkan jumlah foto atau buat cadangan di tab Data')}}}
+S=load();S.accounts=S.accounts||[];
+/* ---------- Akun guru (hash SHA-256 + salt, tanpa menyimpan password asli) ---------- */
+const K256=[],H256=[];(function(){const fr=x=>((x-Math.floor(x))*4294967296)|0;let n=2,c=0;while(c<64){let p=1;for(let i=2;i*i<=n;i++)if(n%i===0){p=0;break}if(p){if(c<8)H256.push(fr(Math.sqrt(n)));K256.push(fr(Math.cbrt(n)));c++}n++}})();
+function sha256(str){
+  const b=new TextEncoder().encode(str),l=b.length,w=new Uint32Array(((l+9+63)>>6)<<4),x=new Int32Array(64);
+  for(let i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);
+  w[l>>2]|=0x80<<(24-(l%4)*8);w[w.length-1]=l*8;
+  let h=H256.slice();
+  for(let o=0;o<w.length;o+=16){
+    for(let i=0;i<16;i++)x[i]=w[o+i];
+    for(let i=16;i<64;i++){const a=x[i-15],d=x[i-2];x[i]=(x[i-16]+(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+x[i-7]+(((d>>>17)|(d<<15))^((d>>>19)|(d<<13))^(d>>>10)))|0}
+    let [a,b2,c,d,e2,f,g,hh]=h;
+    for(let i=0;i<64;i++){
+      const t1=(hh+(((e2>>>6)|(e2<<26))^((e2>>>11)|(e2<<21))^((e2>>>25)|(e2<<7)))+((e2&f)^(~e2&g))+K256[i]+x[i])|0;
+      const t2=((((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))+((a&b2)^(a&c)^(b2&c)))|0;
+      hh=g;g=f;f=e2;e2=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+    h=[h[0]+a|0,h[1]+b2|0,h[2]+c|0,h[3]+d|0,h[4]+e2|0,h[5]+f|0,h[6]+g|0,h[7]+hh|0];
+  }
+  return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+}
+window.__sha256=sha256;
+const norm=t=>String(t).trim().toLowerCase();
+const mkSalt=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+function hp(pw,salt){let h=salt+pw;for(let i=0;i<2000;i++)h=sha256(h+salt+pw);return h}
+function addAcc(user,pw){const salt=mkSalt();S.accounts.push({id:uid(),user:user.trim(),key:norm(user),salt,hash:hp(pw,salt)})}
+function setRec(){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>al[b%al.length]).join(''),salt=mkSalt();S.recovery={salt,hash:hp(c,salt)};ui.rec=c.slice(0,5)+'-'+c.slice(5)}
+function throttle(){const w=ui.until-Date.now();if(w>0){toast('Terlalu banyak percobaan. Tunggu '+Math.ceil(w/1000)+' detik');return false}return true}
+function failTry(){if(++ui.fails>=5){ui.fails=0;ui.until=Date.now()+30000}}
+function checkPw(user,pw,pw2){if(norm(user).length<3){toast('Username minimal 3 karakter');return false}if(pw.length<6){toast('Password minimal 6 karakter');return false}if(pw!==pw2){toast('Ulangi password tidak sama');return false}return true}
+const ui={view:'home',tab:'kelas',unlocked:false,confirm:null,openM:null,adminClass:'',rankClass:'',repClass:'',backup:'',pinTry:'',user:'',auth:'login',rec:'',fails:0,until:0};
+let play=null;
+
+/* ---------- Util ---------- */
+const stu=id=>S.students.find(s=>s.id===id);
+const cls=id=>S.classes.find(c=>c.id===id);
+const cur=()=>stu(S.session.studentId);
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2400)}
+function lum(hex){const h=hex.replace('#','');const n=parseInt(h.length===3?h.split('').map(x=>x+x).join(''):h,16);const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)}
+const onColor=hex=>lum(hex)>.4?'#1d2b4f':'#ffffff';
+function applyTheme(){
+  const s=S.settings,c=s.colors,r=document.documentElement.style;
+  r.setProperty('--primary',c.primary);r.setProperty('--secondary',c.secondary);r.setProperty('--accent',c.accent);r.setProperty('--bg',c.bg);r.setProperty('--ink',c.ink);
+  r.setProperty('--on-primary',onColor(c.primary));r.setProperty('--on-secondary',onColor(c.secondary));r.setProperty('--on-accent',onColor(c.accent));
+  r.setProperty('--font-head',`'${s.fontHead}',system-ui,sans-serif`);r.setProperty('--font-body',`'${s.fontBody}',system-ui,sans-serif`);
+  r.setProperty('--radius',s.radius+'px');
+  document.title=s.name||'ADARI';
+}
+const passed=r=>r&&r.t>0&&(r.c/r.t)>=S.settings.passPct/100;
+const resOf=(sid,mid)=>(S.results[sid]||{})[mid];
+function starsOf(sid){return S.missions.filter(m=>passed(resOf(sid,m.id)&&resOf(sid,m.id).best)).length}
+function correctOf(sid){return S.missions.reduce((a,m)=>{const r=resOf(sid,m.id);return a+(r?r.best.c:0)},0)}
+function titleFor(n){const t=[...S.settings.titles].sort((a,b)=>b.min-a.min);return t.find(x=>n>=x.min)||t[t.length-1]||{icon:'⭐',title:'',msg:''}}
+const starStr=n=>n>0?'⭐'.repeat(Math.min(n,10)):'–';
+function ranking(classId){
+  const list=S.students.filter(s=>!classId||s.classId===classId).map(s=>({s,stars:starsOf(s.id),c:correctOf(s.id)}));
+  list.sort((a,b)=>b.stars-a.stars||b.c-a.c||a.s.name.localeCompare(b.s.name));
+  list.forEach((x,i)=>{x.rank=i>0&&list[i-1].stars===x.stars&&list[i-1].c===x.c?list[i-1].rank:i+1});
+  return list;
+}
+function setPath(path,val){
+  const k=path.split('.');let o=S;
+  for(let i=0;i<k.length-1;i++)o=o[k[i]];
+  o[k[k.length-1]]=val;
+}
+function ask(key){if(ui.confirm===key){ui.confirm=null;return true}ui.confirm=key;render();return false}
+const classOpts=(sel,all)=>(all?`<option value="">Semua kelas</option>`:'')+S.classes.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${e(c.name)}</option>`).join('');
+
+/* ---------- Foto & grafik ---------- */
+function readImg(file,cb){
+  if(!file||!/^image\//.test(file.type)){toast('Pilih file gambar (JPG/PNG)');return}
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();
+    im.onload=()=>{const M=800,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      cb(c.toDataURL('image/jpeg',.8))};
+    im.onerror=()=>toast('Gambar tidak bisa dibaca');im.src=r.result};
+  r.onerror=()=>toast('Gambar tidak bisa dibaca');r.readAsDataURL(file);
+}
+/* grafik batang: items=[{l:label,v:0-100|null,c:warna}], line=garis nilai lulus (%) */
+function colChart(items,line,title){
+  const n=Math.max(items.length,1),pl=40,pr=10,pt=22,pb=36,H=240,step=Math.max(56,Math.min(90,520/n)),W=pl+pr+step*n,ph=H-pt-pb,bw=Math.min(44,step*.62);
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${e(title)}" style="max-width:none;min-width:min(100%,${W}px)">`;
+  [0,50,100].forEach(t=>{const y=pt+ph*(1-t/100);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".15"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${t}%</text>`});
+  items.forEach((it,i)=>{
+    const cx=pl+step*i+step/2,v=it.v==null?0:it.v,h=ph*v/100;
+    g+=`<rect x="${cx-bw/2}" y="${pt+ph-h}" width="${bw}" height="${Math.max(h,it.v==null?0:2)}" rx="6" fill="${e(it.c)}"/>`;
+    g+=`<text x="${cx}" y="${pt+ph-h-5}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${it.v==null?'–':it.v+'%'}</text>`;
+    g+=`<text x="${cx}" y="${H-12}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${e(it.l)}</text>`;
+  });
+  if(line!=null){const y=pt+ph*(1-line/100);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke-dasharray="6 4" stroke-width="2" style="stroke:var(--accent)"/><text x="${W-pr}" y="${y-5}" text-anchor="end" font-size="11" font-weight="800" style="fill:var(--accent)">lulus ${line}%</text>`}
+  return `<div class="chart">${g}</svg></div>`;
+}
+function donut(c,t){
+  const r=54,C=2*Math.PI*r,p=t?c/t:0;
+  return `<svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="${c} benar dari ${t} soal"><circle cx="70" cy="70" r="${r}" fill="none" stroke-width="18" style="stroke:var(--bad)" opacity=".35"/><circle cx="70" cy="70" r="${r}" fill="none" stroke-width="18" style="stroke:var(--good)" stroke-dasharray="${(C*p).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 70 70)"/><text x="70" y="77" text-anchor="middle" font-size="28" font-weight="800" fill="currentColor">${Math.round(p*100)}%</text></svg>`;
+}
+const missionLegend=()=>`<p class="muted">${S.missions.map((m,i)=>`${i+1} = ${e(m.title)}`).join(' · ')}</p>`;
+
+/* ---------- Tampilan ---------- */
+const NAV=[['home','Beranda'],['how','Cara Bermain'],['missions','Misi'],['rank','Peringkat'],['report','Laporan'],['about','Tentang'],['admin','Guru']];
+function render(){
+  const y=window.scrollY;
+  if(ui.view!=='admin'&&(ui.unlocked||ui.rec)){ui.unlocked=false;ui.user='';ui.rec=''}
+  applyTheme();
+  const st=cur();
+  const nav=NAV.map(([k,l])=>`<button data-act="go" data-v="${k}"${(ui.view===k||(k==='missions'&&(ui.view==='play'||ui.view==='result')))?' aria-current="page"':''}>${l}</button>`).join('');
+  let body='';
+  switch(ui.view){
+    case 'home':body=vHome();break;case 'how':body=vHow();break;case 'missions':body=vMissions();break;
+    case 'play':body=vPlay();break;case 'result':body=vResult();break;case 'rank':body=vRank();break;
+    case 'report':body=vReport();break;case 'about':body=vAbout();break;case 'admin':body=vAdmin();break;
+  }
+  $('#app').innerHTML=`<header class="bar"><div class="wrap"><button class="brand" data-act="go" data-v="home">${e(S.settings.name)}</button><nav class="nav" aria-label="Menu utama">${nav}</nav>${st?`<span class="who">${e(st.name)}</span>`:''}</div></header><div class="wrap"><main>${body}</main></div>`;
+  window.scrollTo(0,y);
+}
+
+function vHome(){
+  const s=S.settings,cl=S.session.classId,list=S.students.filter(x=>x.classId===cl);
+  return `<section class="hero"><span class="deco" aria-hidden="true">🧭</span>
+    <h1>${e(s.welcomeTitle)}</h1><p>${e(s.welcomeSub)}</p>
+    <div class="who-card">
+      <label class="f">Kelas<select data-sel="class">${S.classes.length?classOpts(cl):'<option value="">Belum ada kelas</option>'}</select></label>
+      <label class="f">Nama siswa<select data-sel="student"><option value="">– pilih namamu –</option>${list.map(x=>`<option value="${x.id}"${x.id===S.session.studentId?' selected':''}>${e(x.name)}</option>`).join('')}</select></label>
+      <button class="btn alt" data-act="new-student-toggle">+ Namaku belum ada</button>
+    </div>
+    ${ui.newStu?`<form class="who-card" data-form="quick-student"><label class="f">Nama baru<input type="text" id="quick-name" maxlength="60" placeholder="Tulis namamu" required></label><span></span><button class="btn" type="submit">Simpan</button></form>`:''}
+    <div class="menu"><button class="btn big" data-act="start">▶ Mulai petualangan</button></div>
+  </section>
+  <div class="menu"><button class="btn ghost" data-act="go" data-v="how">📖 Cara bermain</button><button class="btn ghost" data-act="go" data-v="missions">⭐ Lihat semua misi</button><button class="btn ghost" data-act="go" data-v="rank">🏆 Papan peringkat</button><button class="btn ghost" data-act="go" data-v="report">📝 Hasil saya</button></div>
+  <footer>${e(s.footer)}</footer>`;
+}
+function vHow(){
+  const s=S.settings,steps=s.howTo.split('\n').map(x=>x.trim()).filter(Boolean);
+  return `<h2>📖 Cara bermain ${e(s.name)}</h2><div class="card stack"><ol class="stack" style="margin:0;padding-left:1.3em">${steps.map(x=>`<li>${e(x)}</li>`).join('')}</ol><p class="fb ok">💡 ${e(s.howToNote)}</p></div>
+  <div class="card"><h3>Gelar yang bisa diraih</h3><div class="scroll"><table><thead><tr><th>Bintang</th><th>Gelar</th></tr></thead><tbody>${[...s.titles].sort((a,b)=>b.min-a.min).map(t=>`<tr><td>${t.min===0?'Di bawah '+(Math.min(...s.titles.filter(x=>x.min>0).map(x=>x.min))||1):'⭐ '+t.min+' atau lebih'}</td><td>${e(t.icon)} <b>${e(t.title)}</b> – ${e(t.msg)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function vMissions(){
+  const st=cur(),stars=st?starsOf(st.id):0;
+  if(!S.missions.length)return `<h2>⭐ Pilih misi kamu!</h2><div class="card">Belum ada misi. Guru dapat menambahkannya di menu Guru.</div>`;
+  return `<div class="row" style="align-items:center;justify-content:space-between"><h2>⭐ Pilih misi kamu!</h2>${st?`<span class="pill ok">${e(st.name)}: ⭐ ${stars} dari ${S.missions.length}</span>`:`<button class="btn sm alt" data-act="go" data-v="home">Pilih nama dulu</button>`}</div>
+  <div class="grid">${S.missions.map((m,i)=>{
+    const r=st&&resOf(st.id,m.id),ok=r&&passed(r.best);
+    return `<button class="mission${ok?' done':''}" style="--mc:${e(m.color)}" data-act="mission" data-id="${m.id}"><span class="ic">${e(m.icon)}</span><h3>Misi ${i+1}: ${e(m.title)}</h3><span class="muted">${e(m.topic)} · ${m.questions.length} soal</span><span class="st">${r?(ok?'⭐ Selesai':'Belum lulus')+` · terbaik ${r.best.c}/${r.best.t}`:'⭐ Belum selesai'}</span></button>`}).join('')}</div>`;
+}
+function qOrder(q){const n=q.options.length,a=[...Array(n).keys()];if(S.settings.shuffle)for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function vPlay(){
+  const m=S.missions.find(x=>x.id===play.mid),q=play.qs[play.i],pct=Math.round(play.i/play.qs.length*100);
+  const L='ABCDEF';
+  return `<div class="row" style="align-items:center;justify-content:space-between"><h2>${e(m.icon)} ${e(m.title)}</h2><span class="pill">⭐ Benar: ${play.c}/${play.qs.length}</span></div>
+  <div class="card stack"><div class="muted">Soal ${play.i+1} dari ${play.qs.length}</div><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  ${q.passage?`<div class="passage">${e(q.passage)}</div>`:''}
+  ${q.image?`<img class="qimg" src="${e(q.image)}" alt="Gambar untuk soal ${play.i+1}">`:''}
+  <div class="q">${e(q.text)}</div>
+  <div class="opts">${play.order.map((oi,k)=>{let cl='';if(play.checked){if(oi===q.correct)cl=' right';else if(play.sel===oi)cl=' wrong'}else if(play.sel===oi)cl=' sel';
+    return `<button class="opt${cl}" data-act="pick" data-i="${oi}"${play.checked?' disabled':''}><b>${L[k]}</b><span>${e(q.options[oi])}</span></button>`}).join('')}</div>
+  ${play.checked?`<div class="fb ${play.sel===q.correct?'ok':'no'}">${play.sel===q.correct?'🎉 Benar! Hebat!':'Belum tepat. Jawaban yang benar: '+e(q.options[q.correct])}</div>`:''}
+  <div class="row"><button class="btn ghost" data-act="go" data-v="missions">Keluar</button>
+  ${play.checked?`<button class="btn" data-act="next">${play.i+1>=play.qs.length?'Selesai':'Berikutnya →'}</button>`:`<button class="btn" data-act="check"${play.sel==null?' disabled':''}>Cek jawaban</button>`}</div></div>`;
+}
+function vResult(){
+  const m=S.missions.find(x=>x.id===play.mid),ok=play.c/play.qs.length>=S.settings.passPct/100,idx=S.missions.indexOf(m),next=S.missions[idx+1];
+  return `<div class="card stack center"><div class="big-star">${ok?'⭐':'💪'}</div><h2>${ok?'Selamat! Kamu menyelesaikan '+e(m.title)+'!':'Ayo coba lagi!'}</h2>
+  <p style="font-size:1.4rem;font-weight:800">Hasil: ${play.c}/${play.qs.length} benar</p>
+  <div class="donutbox">${donut(play.c,play.qs.length)}<div class="stack" style="gap:6px;text-align:left"><span class="pill ok">✔ Benar: ${play.c}</span><span class="pill no">✖ Salah: ${play.qs.length-play.c}</span></div></div>
+  <div class="row" style="justify-content:center;gap:6px" aria-label="Rincian per soal">${(play.log||[]).map((o,i)=>`<span class="pill ${o?'ok':'no'}">Soal ${i+1} ${o?'✔':'✖'}</span>`).join('')}</div>
+  <p class="muted">${ok?'Kamu mendapat 1 bintang untuk misi ini.':'Nilai lulus adalah '+S.settings.passPct+'%. Kamu pasti bisa!'}</p>
+  <div class="row" style="justify-content:center"><button class="btn alt" data-act="mission" data-id="${m.id}">🔁 Ulangi misi</button>${next?`<button class="btn" data-act="mission" data-id="${next.id}">Misi berikutnya →</button>`:''}<button class="btn ghost" data-act="go" data-v="missions">Menu misi</button><button class="btn ghost" data-act="go" data-v="rank">🏆 Peringkat</button></div></div>`;
+}
+function vRank(){
+  const list=ranking(ui.rankClass),me=S.session.studentId,total=S.missions.length,medal=['🥇','🥈','🥉'];
+  const st=cur(),stars=st?starsOf(st.id):0,t=titleFor(stars);
+  return `<div class="row" style="justify-content:space-between;align-items:flex-end"><h2>🏆 Papan peringkat</h2><label class="f" style="min-width:200px">Kelas<select data-sel="rankclass">${classOpts(ui.rankClass,true)}</select></label></div>
+  ${st?`<div class="card"><p class="muted">Status kamu saat ini</p><p style="font-size:1.3rem;font-weight:800">${e(st.name)}: ⭐ ${stars} dari ${total} bintang · ${e(t.icon)} ${e(t.title)}</p><p>${e(t.msg)} Teruslah berusaha!</p></div>`:''}
+  <div class="card scroll">${list.length?`<table><thead><tr><th class="n">Peringkat</th><th>Nama</th><th>Kelas</th><th class="n">Bintang</th><th class="n">Total benar</th><th>Gelar</th></tr></thead><tbody>${list.map(x=>`<tr class="${x.s.id===me?'me':''}"><td class="n">${x.rank<=3&&x.stars>0?`<span class="medal">${medal[x.rank-1]}</span>`:x.rank}</td><td><b>${e(x.s.name)}</b></td><td>${e((cls(x.s.classId)||{}).name||'-')}</td><td class="n">${x.stars}/${total}</td><td class="n">${x.c}</td><td>${e(titleFor(x.stars).icon)} ${e(titleFor(x.stars).title)}</td></tr>`).join('')}</tbody></table>`:'<p>Belum ada siswa di kelas ini.</p>'}</div>
+  <p class="muted">Urutan: jumlah bintang, lalu total jawaban benar terbaik.</p>`;
+}
+function vReport(){
+  const st=cur(),ms=S.missions,cid=ui.repClass,list=S.students.filter(s=>!cid||s.classId===cid);
+  let mine='';
+  if(st){mine=`<div class="card scroll"><h3>Laporan kemajuan: ${e(st.name)}</h3><table><thead><tr><th>Misi</th><th class="n">Benar / total</th><th class="n">Bintang</th><th>Status</th></tr></thead><tbody>${ms.map((m,i)=>{const r=resOf(st.id,m.id);return `<tr><td>${i+1}. ${e(m.title)}</td><td class="n">${r?r.best.c+'/'+r.best.t:'–'}</td><td class="n">${r&&passed(r.best)?'⭐':'–'}</td><td>${r?(passed(r.best)?'<span class="pill ok">Dikuasai</span>':'<span class="pill">Perlu latihan</span>'):'<span class="pill">Belum dikerjakan</span>'}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="card stack"><h3>Grafik nilai terbaik per misi</h3>${ms.length?colChart(ms.map((m,i)=>{const r=resOf(st.id,m.id);return {l:m.icon+' '+(i+1),v:r?Math.round(r.best.c/r.best.t*100):null,c:m.color}}),S.settings.passPct,'Grafik nilai terbaik '+st.name+' per misi')+missionLegend():'<p class="muted">Belum ada misi.</p>'}</div>`}
+  else mine=`<div class="card">Pilih nama siswa di Beranda untuk melihat laporan pribadi.</div>`;
+  const avg=ms.map(m=>{const rs=list.map(s=>resOf(s.id,m.id)).filter(Boolean);if(!rs.length)return null;return Math.round(rs.reduce((a,r)=>a+r.best.c/r.best.t,0)/rs.length*100)});
+  return `<h2>📝 Laporan kemajuan belajar</h2>${mine}
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><h3>Rekap per kelas (untuk guru)</h3><label class="f" style="min-width:200px">Kelas<select data-sel="repclass">${classOpts(cid,true)}</select></label></div>
+  <div class="card scroll">${list.length&&ms.length?`<table><thead><tr><th>Siswa</th>${ms.map((m,i)=>`<th class="n" title="${e(m.title)}">${e(m.icon)} ${i+1}</th>`).join('')}<th class="n">⭐</th></tr></thead><tbody>${list.map(s=>`<tr><td>${e(s.name)}</td>${ms.map(m=>{const r=resOf(s.id,m.id);return `<td class="n ${r?(passed(r.best)?'cell-ok':'cell-no'):''}">${r?r.best.c+'/'+r.best.t:'–'}</td>`}).join('')}<td class="n">${starsOf(s.id)}</td></tr>`).join('')}<tr><th>Rata-rata benar</th>${avg.map(a=>`<td class="n"><b>${a==null?'–':a+'%'}</b>${a!=null&&a<S.settings.passPct?'<br><span class="pill">Perlu latihan</span>':''}</td>`).join('')}<td></td></tr></tbody></table>`:'<p>Belum ada data.</p>'}</div>
+  ${list.length&&ms.length?`<div class="card stack"><h3>Grafik rata-rata nilai kelas per misi</h3>${colChart(ms.map((m,i)=>({l:m.icon+' '+(i+1),v:avg[i],c:m.color})),S.settings.passPct,'Grafik rata-rata nilai per misi')}${missionLegend()}</div>`:''}
+  <p class="muted">💡 Catatan untuk guru: kolom hijau berarti materi dikuasai, merah berarti perlu latihan lagi. Misi diberi nomor sesuai urutan di menu misi.</p>`;
+}
+function vAbout(){
+  const s=S.settings;
+  return `<h2>❓ Tentang ${e(s.name)}</h2><div class="card stack"><p>${e(s.about)}</p><p class="muted">Dibuat oleh: ${e(s.author)} · Tahun: ${e(s.year)}</p></div>`;
+}
+
+/* ---------- Menu Guru ---------- */
+const PRESETS={
+  Ceria:{primary:'#2f80ed',secondary:'#f2b705',accent:'#ff7a2f',bg:'#eef6ff',ink:'#1d2b4f'},
+  Hutan:{primary:'#2e8b57',secondary:'#f4c430',accent:'#e4572e',bg:'#f1f8ec',ink:'#1f3a2a'},
+  Senja:{primary:'#7b4fd6',secondary:'#ffb703',accent:'#e0457b',bg:'#fbf3ff',ink:'#2d1f4f'},
+  Laut:{primary:'#0b8fa6',secondary:'#ffd166',accent:'#ef476f',bg:'#eafafc',ink:'#0b3140'},
+  Malam:{primary:'#34407a',secondary:'#ffd23f',accent:'#ff6b6b',bg:'#161b33',ink:'#eef0ff'}
+};
+function vAdmin(){
+  if(ui.unlocked&&ui.rec)return vRec();
+  if(!ui.unlocked)return vAuth();
+  const T=[['kelas','Kelas & Siswa'],['misi','Misi & Soal'],['tampil','Tampilan'],['teks','Teks & Gelar'],['akun','Akun'],['data','Data']];
+  const body={kelas:aKelas,misi:aMisi,tampil:aTampil,teks:aTeks,akun:aAkun,data:aData}[ui.tab]();
+  return `<div class="row" style="justify-content:space-between;align-items:center"><h2>Menu Guru</h2><span class="muted">👤 ${e(ui.user)} <button class="btn sm ghost" data-act="logout">🔒 Kunci / Keluar</button></span></div><div class="tabs">${T.map(([k,l])=>`<button data-act="tab" data-v="${k}" aria-pressed="${ui.tab===k}">${l}</button>`).join('')}</div>${memoryOnly?'<p class="fb no">Penyimpanan browser tidak tersedia. Perubahan hilang saat halaman ditutup. Gunakan Salin data di tab Data.</p>':''}${body}`;
+}
+function vRec(){
+  return `<h2>🔑 Simpan kode pemulihan</h2><div class="card stack" style="max-width:440px"><p>Catat kode ini di tempat aman. Kode <b>hanya tampil sekali</b> dan dipakai untuk membuat password baru jika Anda lupa.</p><p style="font-size:1.9rem;font-weight:800;letter-spacing:.12em;text-align:center;margin:6px 0">${e(ui.rec)}</p><button class="btn" data-act="rec-done">Sudah saya catat</button></div>`;
+}
+function vAuth(){
+  const inp=(id,l,t,ac)=>`<label class="f">${l}<input type="${t||'text'}" id="${id}" autocomplete="${ac||'off'}" required></label>`;
+  if(!S.accounts.length)return `<h2>🔐 Buat akun guru</h2><form class="card stack" data-form="register" style="max-width:400px"><p class="muted">Belum ada akun. Buat username dan password agar menu Guru terkunci.</p>${inp('r-user','Username','text','username')}${inp('r-pw','Password (min. 6 karakter)','password','new-password')}${inp('r-pw2','Ulangi password','password','new-password')}<button class="btn" type="submit">Buat akun & masuk</button></form>`;
+  if(ui.auth==='forgot')return `<h2>🔑 Lupa password</h2><form class="card stack" data-form="forgot" style="max-width:400px"><p class="muted">Masukkan username dan kode pemulihan yang dicatat saat akun pertama dibuat.</p>${inp('f-user','Username')}${inp('f-code','Kode pemulihan (XXXXX-XXXXX)')}${inp('f-pw','Password baru (min. 6 karakter)','password','new-password')}${inp('f-pw2','Ulangi password baru','password','new-password')}<button class="btn" type="submit">Atur password baru</button><button class="btn ghost" type="button" data-act="auth-mode" data-v="login">← Kembali ke login</button></form>`;
+  return `<h2>🔒 Menu Guru</h2><form class="card stack" data-form="login" style="max-width:400px">${inp('l-user','Username','text','username')}${inp('l-pw','Password','password','current-password')}<button class="btn" type="submit">Masuk</button><button class="btn sm ghost" type="button" data-act="auth-mode" data-v="forgot">Lupa password?</button></form>`;
+}
+function aAkun(){
+  const me=norm(ui.user),pwf=(id,l)=>`<label class="f">${l}<input type="password" id="${id}" autocomplete="new-password" required></label>`;
+  return `<div class="card stack"><h3>Akun guru (${S.accounts.length})</h3>${S.accounts.map(a=>`<div class="row" style="align-items:center"><span class="grow">👤 ${e(a.user)}${a.key===me?' <span class="pill">Anda</span>':''}</span>${a.key===me?'':`<button class="btn sm ${ui.confirm==='da'+a.id?'danger':'ghost'}" data-act="del-acc" data-id="${a.id}">${ui.confirm==='da'+a.id?'Yakin hapus akun?':'Hapus'}</button>`}</div>`).join('')}</div>
+  <form class="card stack" data-form="add-acc"><h3>Buat akun baru</h3><label class="f">Username<input type="text" id="a-user" maxlength="30" autocomplete="off" required></label>${pwf('a-pw','Password (min. 6 karakter)')}${pwf('a-pw2','Ulangi password')}<div><button class="btn" type="submit">+ Buat akun</button></div></form>
+  <form class="card stack" data-form="chpw"><h3>Ganti password saya</h3>${pwf('c-pw','Password baru (min. 6 karakter)')}${pwf('c-pw2','Ulangi password baru')}<div><button class="btn alt" type="submit">Simpan password</button></div></form>
+  <div class="card stack"><h3>Kode pemulihan</h3><p class="muted">Dipakai jika semua guru lupa password. Membuat kode baru membuat kode lama tidak berlaku lagi.</p><div><button class="btn ghost" data-act="new-rec">Buat kode pemulihan baru</button></div></div>`;
+}
+function aKelas(){
+  const cid=ui.adminClass,list=S.students.filter(s=>!cid||s.classId===cid);
+  return `<div class="card stack"><h3>Kelas</h3>
+  <form class="row" data-form="add-class"><label class="f grow">Nama kelas baru<input type="text" id="new-class" placeholder="Contoh: Kelas 5A" required maxlength="40"></label><button class="btn" type="submit">+ Tambah kelas</button></form>
+  ${S.classes.map((c,i)=>`<div class="row" style="align-items:center"><input class="grow" type="text" aria-label="Nama kelas" value="${e(c.name)}" data-in="classes.${i}.name"><span class="muted">${S.students.filter(s=>s.classId===c.id).length} siswa</span><button class="btn sm ${ui.confirm==='dc'+c.id?'danger':'ghost'}" data-act="del-class" data-id="${c.id}">${ui.confirm==='dc'+c.id?'Yakin? Siswa ikut terhapus':'Hapus'}</button></div>`).join('')||'<p class="muted">Belum ada kelas.</p>'}</div>
+  <div class="card stack"><h3>Tambah siswa (banyak sekaligus)</h3>
+  <div class="row"><label class="f" style="min-width:180px">Masuk ke kelas<select id="bulk-class">${classOpts(cid||(S.classes[0]||{}).id)}</select></label></div>
+  <label class="f">Satu nama per baris<textarea id="bulk-names" rows="5" placeholder="Andi Pratama&#10;Bunga Lestari&#10;Citra Dewi"></textarea></label>
+  <div><button class="btn" data-act="bulk-add"${S.classes.length?'':' disabled'}>+ Tambah siswa</button></div></div>
+  <div class="card stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><h3>Daftar siswa (${list.length})</h3><label class="f" style="min-width:200px">Tampilkan<select data-sel="adminclass">${classOpts(cid,true)}</select></label></div>
+  ${list.map(s=>{const i=S.students.indexOf(s);return `<div class="row" style="align-items:center"><input class="grow" type="text" aria-label="Nama siswa" value="${e(s.name)}" data-in="students.${i}.name"><select style="width:auto" aria-label="Kelas siswa" data-ch="students.${i}.classId">${classOpts(s.classId)}</select><span class="muted">⭐ ${starsOf(s.id)}</span><button class="btn sm ghost" data-act="reset-stu" data-id="${s.id}">${ui.confirm==='rs'+s.id?'Yakin?':'Reset nilai'}</button><button class="btn sm ${ui.confirm==='ds'+s.id?'danger':'ghost'}" data-act="del-stu" data-id="${s.id}">${ui.confirm==='ds'+s.id?'Yakin?':'Hapus'}</button></div>`}).join('')||'<p class="muted">Belum ada siswa.</p>'}</div>`;
+}
+function aMisi(){
+  return `<div class="card stack"><div class="row" style="justify-content:space-between;align-items:center"><h3>Misi (${S.missions.length})</h3><button class="btn" data-act="add-mission">+ Tambah misi</button></div>
+  <p class="muted">Klik sebuah misi untuk mengubah judul, ikon, dan soal-soalnya.</p>
+  ${S.missions.map((m,i)=>`<details class="m" data-mid="${m.id}"${ui.openM===m.id?' open':''}><summary><span>${e(m.icon)}</span><span>Misi ${i+1}: ${e(m.title)}</span><span class="pill">${m.questions.length} soal</span></summary><div>
+    <div class="row"><label class="f" style="width:80px">Ikon<input type="text" value="${e(m.icon)}" data-in="missions.${i}.icon" maxlength="4"></label><label class="f grow">Judul misi<input type="text" value="${e(m.title)}" data-in="missions.${i}.title"></label><label class="f grow">Materi<input type="text" value="${e(m.topic)}" data-in="missions.${i}.topic"></label><div class="swatch">Warna<input type="color" value="${e(m.color)}" data-in="missions.${i}.color" aria-label="Warna misi"></div></div>
+    ${m.questions.map((q,j)=>`<div class="qcard"><div class="row" style="justify-content:space-between;align-items:center"><b>Soal ${j+1}</b><button class="btn sm ${ui.confirm==='dq'+q.id?'danger':'ghost'}" data-act="del-q" data-m="${i}" data-q="${j}" data-id="${q.id}">${ui.confirm==='dq'+q.id?'Yakin hapus?':'Hapus soal'}</button></div>
+      <label class="f">Teks bacaan (boleh kosong)<textarea rows="2" data-in="missions.${i}.questions.${j}.passage">${e(q.passage)}</textarea></label>
+      <label class="f">Pertanyaan<textarea rows="2" data-in="missions.${i}.questions.${j}.text">${e(q.text)}</textarea></label>
+      <div class="stack" style="gap:8px"><b style="font-size:.92rem">Foto soal (boleh kosong)</b>
+      ${q.image?`<img class="qimg" src="${e(q.image)}" alt="Foto soal ${j+1}">`:''}
+      <div class="row" style="align-items:center"><label class="btn sm alt" style="cursor:pointer">📷 ${q.image?'Ganti foto':'Tambah foto'}<input type="file" accept="image/*" class="sr" data-img="${i},${j}"></label>${q.image?`<button class="btn sm ghost" data-act="del-img" data-m="${i}" data-q="${j}">Hapus foto</button>`:''}</div></div>
+      <div class="stack" style="gap:8px"><b style="font-size:.92rem">Pilihan jawaban (pilih bulatan di samping jawaban yang benar)</b>
+      ${q.options.map((o,k)=>`<div class="optrow"><input type="radio" name="c-${q.id}" aria-label="Jawaban benar" ${q.correct===k?'checked':''} data-correct="missions.${i}.questions.${j}.correct" data-k="${k}"><input type="text" value="${e(o)}" aria-label="Pilihan ${'ABCDEF'[k]}" data-in="missions.${i}.questions.${j}.options.${k}"><button class="btn sm ghost" data-act="del-opt" data-m="${i}" data-q="${j}" data-k="${k}"${q.options.length<=2?' disabled':''} aria-label="Hapus pilihan">✕</button></div>`).join('')}
+      <div><button class="btn sm ghost" data-act="add-opt" data-m="${i}" data-q="${j}"${q.options.length>=6?' disabled':''}>+ Pilihan</button></div></div></div>`).join('')}
+    <div class="row"><button class="btn alt" data-act="add-q" data-m="${i}">+ Tambah soal</button><button class="btn sm ghost" data-act="mv-m" data-m="${i}" data-d="-1"${i===0?' disabled':''}>↑ Naik</button><button class="btn sm ghost" data-act="mv-m" data-m="${i}" data-d="1"${i===S.missions.length-1?' disabled':''}>↓ Turun</button><button class="btn sm ${ui.confirm==='dm'+m.id?'danger':'ghost'}" data-act="del-m" data-id="${m.id}">${ui.confirm==='dm'+m.id?'Yakin hapus misi?':'Hapus misi'}</button></div>
+  </div></details>`).join('')}</div>`;
+}
+const FH=['Baloo 2','Fredoka','Poppins','Comic Neue','Montserrat'],FB=['Nunito','Poppins','Comic Neue','Montserrat','Arial'];
+function aTampil(){
+  const s=S.settings,c=s.colors;
+  const col=(k,l)=>`<div class="swatch">${l}<input type="color" value="${e(c[k])}" data-in="settings.colors.${k}" aria-label="${l}"></div>`;
+  return `<div class="card stack"><h3>Warna</h3><div class="row">${Object.keys(PRESETS).map(n=>`<button class="preset" data-act="preset" data-n="${n}"><i style="background:${PRESETS[n].primary}"></i><i style="background:${PRESETS[n].secondary}"></i><i style="background:${PRESETS[n].accent}"></i>${n}</button>`).join('')}</div>
+  <div class="row">${col('primary','Utama')}${col('secondary','Kuning/aksen 2')}${col('accent','Tombol besar')}${col('bg','Latar')}${col('ink','Teks')}</div>
+  <p class="muted">Warna teks otomatis menyesuaikan di atas warna utama. Untuk latar gelap, pilih teks yang terang.</p></div>
+  <div class="card stack"><h3>Huruf & bentuk</h3><div class="row"><label class="f grow">Font judul<select data-ch="settings.fontHead">${FH.map(f=>`<option${f===s.fontHead?' selected':''}>${f}</option>`).join('')}</select></label><label class="f grow">Font isi<select data-ch="settings.fontBody">${FB.map(f=>`<option${f===s.fontBody?' selected':''}>${f}</option>`).join('')}</select></label></div>
+  <label class="f">Kebulatan sudut: ${s.radius}px<input type="range" min="0" max="32" value="${s.radius}" data-in="settings.radius" data-num="1" id="rad"></label></div>
+  <div class="card stack"><h3>Aturan permainan</h3><div class="row"><label class="f" style="width:200px">Nilai lulus untuk bintang (%)<input type="number" min="1" max="100" value="${s.passPct}" data-in="settings.passPct" data-num="1"></label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" style="width:22px;height:22px" ${s.shuffle?'checked':''} data-bool="settings.shuffle"> Acak urutan pilihan jawaban</label></div>
+  <p class="muted">🔒 Username dan password guru diatur di tab Akun.</p></div>`;
+}
+function aTeks(){
+  const s=S.settings;
+  const f=(l,p,v,t)=>`<label class="f">${l}${t?`<textarea rows="${t}" data-in="${p}">${e(v)}</textarea>`:`<input type="text" value="${e(v)}" data-in="${p}">`}</label>`;
+  return `<div class="card stack"><h3>Teks situs</h3>${f('Nama situs','settings.name',s.name)}${f('Slogan','settings.tagline',s.tagline)}${f('Judul sambutan','settings.welcomeTitle',s.welcomeTitle)}${f('Sub-judul sambutan','settings.welcomeSub',s.welcomeSub,2)}${f('Catatan bawah beranda','settings.footer',s.footer)}${f('Langkah cara bermain (satu per baris)','settings.howTo',s.howTo,6)}${f('Catatan cara bermain','settings.howToNote',s.howToNote)}${f('Teks halaman Tentang','settings.about',s.about,3)}<div class="row"><label class="f grow">Dibuat oleh<input type="text" value="${e(s.author)}" data-in="settings.author"></label><label class="f" style="width:120px">Tahun<input type="text" value="${e(s.year)}" data-in="settings.year"></label></div></div>
+  <div class="card stack"><h3>Gelar berdasarkan jumlah bintang</h3>${s.titles.map((t,i)=>`<div class="row" style="align-items:flex-end"><label class="f" style="width:90px">Min ⭐<input type="number" min="0" value="${t.min}" data-in="settings.titles.${i}.min" data-num="1"></label><label class="f" style="width:80px">Ikon<input type="text" value="${e(t.icon)}" data-in="settings.titles.${i}.icon" maxlength="4"></label><label class="f grow">Gelar<input type="text" value="${e(t.title)}" data-in="settings.titles.${i}.title"></label><label class="f grow">Pesan<input type="text" value="${e(t.msg)}" data-in="settings.titles.${i}.msg"></label><button class="btn sm ghost" data-act="del-title" data-i="${i}"${s.titles.length<=1?' disabled':''} aria-label="Hapus gelar">✕</button></div>`).join('')}
+  <div><button class="btn sm alt" data-act="add-title">+ Tambah gelar</button></div><p class="muted">Isi "Min ⭐" 0 untuk gelar dasar yang dipakai jika bintang belum cukup.</p></div>`;
+}
+function aData(){
+  return `<div class="card stack"><h3>Cadangan data</h3><p class="muted">Data tersimpan di browser perangkat ini. Salin teks cadangan dan simpan (misalnya di catatan) agar bisa dipulihkan di perangkat lain.</p>
+  <div class="row"><button class="btn" data-act="export">Buat teks cadangan</button><button class="btn alt" data-act="copy-backup">Salin</button><button class="btn ghost" data-act="import">Pulihkan dari teks</button></div>
+  <textarea id="backup" rows="6" placeholder="Teks cadangan muncul di sini. Untuk memulihkan, tempel di sini lalu klik Pulihkan.">${e(ui.backup)}</textarea></div>
+  <div class="card stack"><h3>Atur ulang</h3><div class="row"><button class="btn ${ui.confirm==='rr'?'danger':'ghost'}" data-act="reset-results">${ui.confirm==='rr'?'Yakin hapus semua nilai?':'Hapus semua nilai & peringkat'}</button><button class="btn ${ui.confirm==='ra'?'danger':'ghost'}" data-act="reset-all">${ui.confirm==='ra'?'Yakin kembalikan semua ke contoh?':'Kembalikan semua ke contoh awal'}</button></div></div>`;
+}
+
+/* ---------- Aksi ---------- */
+function startMission(id){
+  const m=S.missions.find(x=>x.id===id);
+  if(!cur()){toast('Pilih nama siswa dulu di Beranda');ui.view='home';render();return}
+  if(!m||!m.questions.length){toast('Misi ini belum punya soal');return}
+  play={mid:id,qs:m.questions,i:0,sel:null,checked:false,c:0,order:qOrder(m.questions[0]),log:[]};
+  ui.view='play';render();window.scrollTo(0,0);
+}
+function finish(){
+  const sid=S.session.studentId;
+  S.results[sid]=S.results[sid]||{};
+  const old=S.results[sid][play.mid],n={c:play.c,t:play.qs.length};
+  const better=!old||(n.c/n.t)>(old.best.c/old.best.t);
+  S.results[sid][play.mid]={best:better?n:old.best,attempts:(old?old.attempts:0)+1,last:Date.now()};
+  save();ui.view='result';
+}
+function act(a,d){
+  switch(a){
+    case 'go':ui.view=d.v;ui.confirm=null;render();window.scrollTo(0,0);break;
+    case 'tab':ui.tab=d.v;ui.confirm=null;render();break;
+    case 'start':if(!cur()){toast('Pilih nama kamu dulu');return}ui.view='missions';render();break;
+    case 'new-student-toggle':ui.newStu=!ui.newStu;render();break;
+    case 'mission':startMission(d.id);break;
+    case 'pick':if(!play.checked){play.sel=Number(d.i);render()}break;
+    case 'check':if(play.sel!=null){play.checked=true;const ok=play.sel===play.qs[play.i].correct;if(ok)play.c++;play.log.push(ok);render()}break;
+    case 'next':
+      if(play.i+1>=play.qs.length){finish();render();window.scrollTo(0,0)}
+      else{play.i++;play.sel=null;play.checked=false;play.order=qOrder(play.qs[play.i]);render();window.scrollTo(0,0)}break;
+    case 'add-class':break;
+    case 'logout':ui.unlocked=false;ui.user='';ui.auth='login';render();break;
+    case 'auth-mode':ui.auth=d.v;render();break;
+    case 'rec-done':ui.rec='';render();break;
+    case 'new-rec':if(ui.unlocked){setRec();save();render()}break;
+    case 'del-acc':if(ui.unlocked&&ask('da'+d.id)){S.accounts=S.accounts.filter(a=>a.id!==d.id);save();render();toast('Akun dihapus')}break;
+    case 'del-class':if(ask('dc'+d.id)){S.students.filter(s=>s.classId===d.id).forEach(s=>delete S.results[s.id]);S.students=S.students.filter(s=>s.classId!==d.id);S.classes=S.classes.filter(c=>c.id!==d.id);if(S.session.classId===d.id){S.session.classId=(S.classes[0]||{}).id||'';S.session.studentId=''}if(ui.adminClass===d.id)ui.adminClass='';save();render()}break;
+    case 'bulk-add':{
+      const cid=$('#bulk-class').value,names=$('#bulk-names').value.split('\n').map(x=>x.trim()).filter(Boolean);
+      if(!cid||!names.length){toast('Isi nama siswa dulu');return}
+      names.forEach(n=>S.students.push({id:uid(),name:n.slice(0,60),classId:cid}));save();render();toast(names.length+' siswa ditambahkan');break}
+    case 'del-stu':if(ask('ds'+d.id)){S.students=S.students.filter(s=>s.id!==d.id);delete S.results[d.id];if(S.session.studentId===d.id)S.session.studentId='';save();render()}break;
+    case 'reset-stu':if(ask('rs'+d.id)){delete S.results[d.id];save();render();toast('Nilai siswa direset')}break;
+    case 'add-mission':{const m={id:uid(),icon:'⭐',title:'Misi baru',topic:'Materi',color:S.settings.colors.primary,questions:[]};S.missions.push(m);ui.openM=m.id;save();render();break}
+    case 'del-m':if(ask('dm'+d.id)){S.missions=S.missions.filter(m=>m.id!==d.id);Object.values(S.results).forEach(r=>delete r[d.id]);save();render()}break;
+    case 'mv-m':{const i=+d.m,j=i+ +d.d,a2=S.missions;[a2[i],a2[j]]=[a2[j],a2[i]];save();render();break}
+    case 'add-q':{const m=S.missions[+d.m];m.questions.push({id:uid(),passage:'',text:'',options:['','','',''],correct:0});ui.openM=m.id;save();render();break}
+    case 'del-q':if(ask('dq'+d.id)){S.missions[+d.m].questions.splice(+d.q,1);save();render()}break;
+    case 'del-img':{const m=S.missions[+d.m];delete m.questions[+d.q].image;ui.openM=m.id;save();render();break}
+    case 'add-opt':{S.missions[+d.m].questions[+d.q].options.push('');save();render();break}
+    case 'del-opt':{const q=S.missions[+d.m].questions[+d.q],k=+d.k;q.options.splice(k,1);if(q.correct===k)q.correct=0;else if(q.correct>k)q.correct--;save();render();break}
+    case 'preset':S.settings.colors={...PRESETS[d.n]};save();render();break;
+    case 'add-title':S.settings.titles.push({min:1,icon:'⭐',title:'Gelar baru',msg:'Hebat!'});save();render();break;
+    case 'del-title':S.settings.titles.splice(+d.i,1);save();render();break;
+    case 'export':ui.backup=JSON.stringify(S);render();break;
+    case 'copy-backup':{const t=JSON.stringify(S);ui.backup=t;
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Teks cadangan disalin')).catch(()=>{render();const ta=$('#backup');if(ta){ta.select();toast('Tekan Ctrl+C untuk menyalin')}});break}
+    case 'import':{
+      try{const d=JSON.parse($('#backup').value);if(!d||d.v!==1||!Array.isArray(d.missions)||!Array.isArray(d.students))throw 0;d.accounts=(d.accounts&&d.accounts.length)?d.accounts:S.accounts;d.recovery=d.recovery||S.recovery;S=d;ui.backup='';save();render();toast('Data dipulihkan')}
+      catch(_){toast('Teks cadangan tidak valid')}break}
+    case 'reset-results':if(ask('rr')){S.results={};save();render();toast('Semua nilai dihapus')}break;
+    case 'reset-all':if(ask('ra')){const ac=S.accounts,rc=S.recovery;S=defaults();S.accounts=ac;S.recovery=rc;save();render();toast('Dikembalikan ke contoh awal')}break;
+  }
+}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(t&&!t.disabled)act(t.dataset.act,t.dataset)});
+document.addEventListener('input',ev=>{
+  const t=ev.target;if(!t.dataset||!t.dataset.in)return;
+  let v=t.value;if(t.dataset.num)v=Number(v);
+  setPath(t.dataset.in,v);save();
+  if(t.dataset.in.startsWith('settings.colors')||t.dataset.in==='settings.radius'){applyTheme();if(t.id==='rad'&&t.parentElement.firstChild)t.parentElement.firstChild.textContent='Kebulatan sudut: '+v+'px'}
+  if(t.dataset.in==='settings.name'){const b=document.querySelector('.brand');if(b)b.textContent=v;document.title=v||'ADARI'}
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target,d=t.dataset||{};
+  if(d.img){const f=t.files&&t.files[0];t.value='';if(!f)return;const ix=d.img.split(',').map(Number);
+    readImg(f,url=>{const m=S.missions[ix[0]];m.questions[ix[1]].image=url;ui.openM=m.id;save();render();toast('Foto ditambahkan')});return}
+  if(d.ch){setPath(d.ch,t.value);save();render();return}
+  if(d.bool){setPath(d.bool,t.checked);save();return}
+  if(d.correct){setPath(d.correct,Number(d.k));save();return}
+  if(d.in==='settings.passPct'){S.settings.passPct=Math.min(100,Math.max(1,S.settings.passPct||70));save()}
+  if(d.sel==='class'){S.session.classId=t.value;S.session.studentId='';save();render()}
+  if(d.sel==='student'){S.session.studentId=t.value;save();render()}
+  if(d.sel==='rankclass'){ui.rankClass=t.value;render()}
+  if(d.sel==='repclass'){ui.repClass=t.value;render()}
+  if(d.sel==='adminclass'){ui.adminClass=t.value;render()}
+});
+document.addEventListener('toggle',ev=>{const t=ev.target;if(t.matches&&t.matches('details.m')){if(t.open)ui.openM=t.dataset.mid;else if(ui.openM===t.dataset.mid)ui.openM=null}},true);
+document.addEventListener('submit',ev=>{
+  ev.preventDefault();const f=ev.target.dataset.form;
+  if(f==='add-class'){const v=$('#new-class').value.trim();if(!v)return;const c={id:uid(),name:v};S.classes.push(c);if(!S.session.classId)S.session.classId=c.id;save();render();toast('Kelas ditambahkan')}
+  if(f==='quick-student'){const v=$('#quick-name').value.trim();if(!v)return;const cid=S.session.classId;if(!cid){toast('Buat kelas dulu di menu Guru');return}const s={id:uid(),name:v.slice(0,60),classId:cid};S.students.push(s);S.session.studentId=s.id;ui.newStu=false;save();render()}
+  if(f==='register'){if(S.accounts.length)return;const u=$('#r-user').value,pw=$('#r-pw').value;if(!checkPw(u,pw,$('#r-pw2').value))return;addAcc(u,pw);setRec();ui.unlocked=true;ui.user=u.trim();save();render()}
+  if(f==='login'){if(!throttle())return;const k=norm($('#l-user').value),pw=$('#l-pw').value,a=S.accounts.find(x=>x.key===k);
+    if(a&&hp(pw,a.salt)===a.hash){ui.unlocked=true;ui.user=a.user;ui.fails=0;render()}else{failTry();toast('Username atau password salah')}}
+  if(f==='forgot'){if(!throttle())return;const k=norm($('#f-user').value),code=$('#f-code').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(),pw=$('#f-pw').value,a=S.accounts.find(x=>x.key===k);
+    if(!checkPw(k.padEnd(3),pw,$('#f-pw2').value))return;
+    if(a&&S.recovery&&hp(code,S.recovery.salt)===S.recovery.hash){a.salt=mkSalt();a.hash=hp(pw,a.salt);setRec();ui.unlocked=true;ui.user=a.user;ui.fails=0;save();render();toast('Password baru disimpan')}else{failTry();toast('Username atau kode pemulihan salah')}}
+  if(f==='add-acc'&&ui.unlocked){const u=$('#a-user').value,pw=$('#a-pw').value;if(!checkPw(u,pw,$('#a-pw2').value))return;if(S.accounts.some(a=>a.key===norm(u))){toast('Username sudah dipakai');return}addAcc(u,pw);save();render();toast('Akun dibuat')}
+  if(f==='chpw'&&ui.unlocked){const pw=$('#c-pw').value;if(!checkPw('xxx',pw,$('#c-pw2').value))return;const a=S.accounts.find(x=>x.key===norm(ui.user));if(a){a.salt=mkSalt();a.hash=hp(pw,a.salt);save();render();toast('Password diganti')}}
+});
+render();
+})();
+</script>
+
+</body></html>
